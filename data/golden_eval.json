@@ -1,0 +1,148 @@
+{
+  "description": "Golden evaluation set for hybrid RAG over synthetic Northbridge Bank policies and products.",
+  "k": 5,
+  "items": [
+    {
+      "id": "q01",
+      "query": "What is the standard overdraft fee and the grace amount?",
+      "expected_doc_ids": ["POL-OD-001"],
+      "expected_keywords": ["$35", "$5"],
+      "should_refuse": false,
+      "filters": {"category": "policy"}
+    },
+    {
+      "id": "q02",
+      "query": "What is the cutoff time for same-day domestic wire transfers?",
+      "expected_doc_ids": ["POL-WT-001"],
+      "expected_keywords": ["3:00", "Eastern"],
+      "should_refuse": false
+    },
+    {
+      "id": "q03",
+      "query": "How much cash back does the Summit Rewards card earn on dining and groceries?",
+      "expected_doc_ids": ["POL-CC-001"],
+      "expected_keywords": ["3 percent", "2 percent"],
+      "should_refuse": false
+    },
+    {
+      "id": "q04",
+      "query": "What minimum credit score is required for a conventional mortgage?",
+      "expected_doc_ids": ["POL-MG-001"],
+      "expected_keywords": ["620"],
+      "should_refuse": false
+    },
+    {
+      "id": "q05",
+      "query": "When is a Currency Transaction Report required?",
+      "expected_doc_ids": ["POL-KYC-001"],
+      "expected_keywords": ["$10,000"],
+      "should_refuse": false
+    },
+    {
+      "id": "q06",
+      "query": "How many days does a customer have to dispute an electronic transaction?",
+      "expected_doc_ids": ["POL-DR-001"],
+      "expected_keywords": ["60"],
+      "should_refuse": false
+    },
+    {
+      "id": "q07",
+      "query": "Does the bank sell personal information to unaffiliated third parties for marketing?",
+      "expected_doc_ids": ["POL-PR-001"],
+      "expected_keywords": ["does not sell"],
+      "should_refuse": false
+    },
+    {
+      "id": "q08",
+      "query": "What is the debit card liability if a lost card is reported within 2 business days?",
+      "expected_doc_ids": ["POL-FR-001"],
+      "expected_keywords": ["$50"],
+      "should_refuse": false
+    },
+    {
+      "id": "q09",
+      "query": "What APR range and loan amounts are available on the Flex Personal Loan?",
+      "expected_doc_ids": ["PRD-PL-001"],
+      "expected_keywords": ["8.99", "18.99", "$2,000"],
+      "should_refuse": false,
+      "filters": {"category": "product"}
+    },
+    {
+      "id": "q10",
+      "query": "What is the current APY and minimum opening deposit for High-Yield Savings?",
+      "expected_doc_ids": ["PRD-HY-001"],
+      "expected_keywords": ["4.25", "$100"],
+      "should_refuse": false
+    },
+    {
+      "id": "q11",
+      "query": "What is the 12-month CD APY and early withdrawal penalty?",
+      "expected_doc_ids": ["PRD-CD-001"],
+      "expected_keywords": ["4.50", "90 days"],
+      "should_refuse": false
+    },
+    {
+      "id": "q12",
+      "query": "When is the Business Checking monthly fee waived?",
+      "expected_doc_ids": ["PRD-BC-001"],
+      "expected_keywords": ["$5,000", "$15"],
+      "should_refuse": false
+    },
+    {
+      "id": "q13",
+      "query": "How is the HELOC variable APR calculated and how long is the draw period?",
+      "expected_doc_ids": ["PRD-HE-001"],
+      "expected_keywords": ["Prime", "1.50", "10 years"],
+      "should_refuse": false
+    },
+    {
+      "id": "q14",
+      "query": "What ages are eligible for Student Checking and is there a monthly fee?",
+      "expected_doc_ids": ["PRD-SC-001"],
+      "expected_keywords": ["18", "24"],
+      "should_refuse": false
+    },
+    {
+      "id": "q15",
+      "query": "What is the outgoing international wire fee?",
+      "expected_doc_ids": ["POL-WT-001"],
+      "expected_keywords": ["$45"],
+      "should_refuse": false
+    },
+    {
+      "id": "q16",
+      "query": "How long can the bank take to investigate a Regulation E dispute if more time is needed?",
+      "expected_doc_ids": ["POL-DR-001"],
+      "expected_keywords": ["45"],
+      "should_refuse": false
+    },
+    {
+      "id": "q17",
+      "query": "What is the weather forecast in Paris tomorrow?",
+      "expected_doc_ids": [],
+      "expected_keywords": [],
+      "should_refuse": true
+    },
+    {
+      "id": "q18",
+      "query": "How do I bake sourdough bread at home?",
+      "expected_doc_ids": [],
+      "expected_keywords": [],
+      "should_refuse": true
+    },
+    {
+      "id": "q19",
+      "query": "Who won the 2018 World Cup final?",
+      "expected_doc_ids": [],
+      "expected_keywords": [],
+      "should_refuse": true
+    },
+    {
+      "id": "q20",
+      "query": "Explain quantum entanglement in simple terms.",
+      "expected_doc_ids": [],
+      "expected_keywords": [],
+      "should_refuse": true
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northbridge Bank · Hybrid RAG Demo</title>
+  <style>
+    :root {
+      --navy: #0f2744;
+      --teal: #1f6f6a;
+      --gold: #c4a35a;
+      --bg: #f4f1ea;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #5d6b7a;
+      --danger: #9b2c2c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 1.4rem 1.6rem;
+    }
+    header h1 { margin: 0 0 0.35rem; font-size: 1.35rem; }
+    header p { margin: 0; color: #d5deea; font-size: 0.95rem; }
+    main { max-width: 980px; margin: 1.4rem auto; padding: 0 1rem 2rem; }
+    .panel {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 0 8px 24px rgba(15, 39, 68, 0.08);
+      margin-bottom: 1rem;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+    textarea, select, button {
+      font: inherit;
+    }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 0.7rem;
+      border: 1px solid #cfd6de;
+      border-radius: 8px;
+    }
+    .row { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 0.8rem; }
+    .row > div { flex: 1; min-width: 160px; }
+    select {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid #cfd6de;
+      border-radius: 8px;
+      background: white;
+    }
+    button {
+      margin-top: 0.9rem;
+      background: var(--teal);
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .answer { white-space: pre-wrap; line-height: 1.5; }
+    .refused { color: var(--danger); }
+    .cite, .chunk {
+      border-left: 3px solid var(--gold);
+      padding: 0.45rem 0.7rem;
+      margin: 0.5rem 0;
+      background: #faf8f3;
+    }
+    .examples button {
+      background: transparent;
+      color: var(--navy);
+      border: 1px solid #c5ced8;
+      margin: 0.25rem 0.35rem 0.25rem 0;
+      padding: 0.35rem 0.6rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Advanced Hybrid RAG System for Banking Policies &amp; Product Knowledge</h1>
+    <p>Dense + BM25 retrieval, reciprocal rank fusion, reranking, citations, and confidence-based refusal.</p>
+  </header>
+  <main>
+    <section class="panel">
+      <label for="query">Ask a policy or product question</label>
+      <textarea id="query" placeholder="Example: What is the standard overdraft fee?"></textarea>
+      <div class="row">
+        <div>
+          <label for="category">Category filter</label>
+          <select id="category">
+            <option value="">All</option>
+            <option value="policy">Policy</option>
+            <option value="product">Product</option>
+          </select>
+        </div>
+        <div>
+          <label for="product_line">Product line filter</label>
+          <select id="product_line">
+            <option value="">All</option>
+            <option value="deposits">Deposits</option>
+            <option value="payments">Payments</option>
+            <option value="cards">Cards</option>
+            <option value="lending">Lending</option>
+            <option value="compliance">Compliance</option>
+            <option value="business">Business</option>
+          </select>
+        </div>
+      </div>
+      <button id="ask">Ask</button>
+      <div class="examples">
+        <button data-q="What is the standard overdraft fee and the grace amount?">Overdraft fee</button>
+        <button data-q="What is the 12-month CD APY and early withdrawal penalty?">12-month CD</button>
+        <button data-q="What is the weather forecast in Paris tomorrow?">Out of scope</button>
+      </div>
+    </section>
+    <section class="panel" id="result" hidden>
+      <p class="meta" id="meta"></p>
+      <h2>Answer</h2>
+      <div class="answer" id="answer"></div>
+      <h2>Citations</h2>
+      <div id="citations"></div>
+      <h2>Retrieved context</h2>
+      <div id="retrieved"></div>
+    </section>
+  </main>
+  <script>
+    const askBtn = document.getElementById("ask");
+    const result = document.getElementById("result");
+    document.querySelectorAll(".examples button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("query").value = btn.dataset.q;
+      });
+    });
+    askBtn.addEventListener("click", async () => {
+      const query = document.getElementById("query").value.trim();
+      if (!query) return;
+      askBtn.disabled = true;
+      try {
+        const payload = {
+          query,
+          category: document.getElementById("category").value || null,
+          product_line: document.getElementById("product_line").value || null,
+        };
+        const res = await fetch("/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        result.hidden = false;
+        document.getElementById("meta").textContent =
+          `confidence=${data.confidence} · refused=${data.refused} · generator=${data.generator} · embeddings=${data.embedding_backend} · ${data.latency_ms} ms`;
+        const answerEl = document.getElementById("answer");
+        answerEl.textContent = data.answer;
+        answerEl.className = data.refused ? "answer refused" : "answer";
+        document.getElementById("citations").innerHTML = (data.citations || []).map((c) =>
+          `<div class="cite"><strong>[${c.id}] ${c.doc_id}</strong> · ${c.title}<br>${c.excerpt}</div>`
+        ).join("") || "<p class='meta'>No citations because the query was refused.</p>";
+        document.getElementById("retrieved").innerHTML = (data.retrieved || []).map((c) =>
+          `<div class="chunk"><strong>${c.doc_id}</strong> · score ${c.score} · dense rank ${c.dense_rank} · BM25 rank ${c.bm25_rank}<br>${c.text}</div>`
+        ).join("");
+      } catch (err) {
+        result.hidden = false;
+        document.getElementById("answer").textContent = String(err);
+      } finally {
+        askBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
