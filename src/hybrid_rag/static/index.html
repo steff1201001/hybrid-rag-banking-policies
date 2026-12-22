@@ -3,179 +3,399 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Northbridge Bank · Hybrid RAG Demo</title>
+  <title>Northbridge · Hybrid RAG</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230f6e67'/></svg>" />
   <style>
     :root {
-      --navy: #0f2744;
-      --teal: #1f6f6a;
-      --gold: #c4a35a;
-      --bg: #f4f1ea;
-      --card: #ffffff;
-      --text: #1c2430;
-      --muted: #5d6b7a;
+      --navy: #10243f;
+      --navy-2: #1b3b63;
+      --teal: #0f6e67;
+      --teal-2: #14857c;
+      --gold: #b0893e;
+      --bg: #f4f0e6;
+      --card: #fffdf8;
+      --text: #1b2430;
+      --muted: #5c6b7a;
+      --line: #e2d9c8;
       --danger: #9b2c2c;
+      --ok: #1f7a4d;
+      --shadow: 0 16px 40px rgba(16, 36, 63, 0.08);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Segoe UI", Helvetica, Arial, sans-serif;
-      background: var(--bg);
       color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(20, 133, 124, 0.12), transparent 28%),
+        linear-gradient(180deg, #f7f4ec 0%, var(--bg) 100%);
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     }
     header {
-      background: var(--navy);
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
       color: white;
-      padding: 1.4rem 1.6rem;
+      padding: 1.4rem 1.5rem 1.2rem;
     }
-    header h1 { margin: 0 0 0.35rem; font-size: 1.35rem; }
-    header p { margin: 0; color: #d5deea; font-size: 0.95rem; }
-    main { max-width: 980px; margin: 1.4rem auto; padding: 0 1rem 2rem; }
+    .wrap { width: min(1180px, calc(100% - 2rem)); margin: 0 auto; }
+    .brand { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+    h1 { margin: 0 0 0.35rem; font-size: clamp(1.25rem, 2vw, 1.7rem); }
+    header p { margin: 0; color: #d7e2ef; max-width: 46rem; line-height: 1.45; }
+    .pills { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-size: 0.82rem;
+    }
+    main { padding: 1.2rem 0 2.4rem; }
+    .layout { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 1rem; }
     .panel {
       background: var(--card);
-      border-radius: 12px;
-      padding: 1.1rem 1.2rem;
-      box-shadow: 0 8px 24px rgba(15, 39, 68, 0.08);
-      margin-bottom: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1.05rem 1.1rem 1.15rem;
     }
-    label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
-    textarea, select, button {
-      font: inherit;
-    }
+    label { display: block; font-weight: 650; margin-bottom: 0.35rem; }
+    textarea, select, button, input { font: inherit; }
     textarea {
       width: 100%;
-      min-height: 92px;
-      padding: 0.7rem;
-      border: 1px solid #cfd6de;
-      border-radius: 8px;
-    }
-    .row { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 0.8rem; }
-    .row > div { flex: 1; min-width: 160px; }
-    select {
-      width: 100%;
-      padding: 0.5rem;
-      border: 1px solid #cfd6de;
-      border-radius: 8px;
+      min-height: 120px;
+      resize: vertical;
+      padding: 0.75rem;
+      border: 1px solid #cfc4b0;
+      border-radius: 12px;
       background: white;
     }
+    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 0.8rem; }
+    select {
+      width: 100%;
+      padding: 0.55rem 0.6rem;
+      border: 1px solid #cfc4b0;
+      border-radius: 10px;
+      background: white;
+    }
+    .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.9rem; }
     button {
-      margin-top: 0.9rem;
+      border: 0;
+      border-radius: 10px;
+      padding: 0.62rem 0.95rem;
+      cursor: pointer;
       background: var(--teal);
       color: white;
-      border: 0;
-      border-radius: 8px;
-      padding: 0.65rem 1.1rem;
-      cursor: pointer;
     }
+    button.secondary { background: white; color: var(--navy); border: 1px solid #cfc4b0; }
     button:disabled { opacity: 0.6; cursor: wait; }
-    .meta { color: var(--muted); font-size: 0.9rem; }
-    .answer { white-space: pre-wrap; line-height: 1.5; }
-    .refused { color: var(--danger); }
-    .cite, .chunk {
-      border-left: 3px solid var(--gold);
-      padding: 0.45rem 0.7rem;
-      margin: 0.5rem 0;
-      background: #faf8f3;
-    }
+    button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--teal-2); outline-offset: 2px; }
+    .examples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.85rem; }
     .examples button {
-      background: transparent;
+      background: #f7f3ea;
       color: var(--navy);
-      border: 1px solid #c5ced8;
-      margin: 0.25rem 0.35rem 0.25rem 0;
-      padding: 0.35rem 0.6rem;
+      border: 1px solid #ddd2bf;
+      padding: 0.38rem 0.62rem;
+      font-size: 0.86rem;
+    }
+    h2 { margin: 0 0 0.55rem; font-size: 1.05rem; }
+    .muted { color: var(--muted); }
+    .empty, .error, .loading {
+      border-radius: 14px;
+      padding: 1rem;
+      background: #f7f3ea;
+    }
+    .error { background: #fbeeee; color: var(--danger); }
+    .answer { white-space: pre-wrap; line-height: 1.55; font-size: 1.02rem; }
+    .refused { color: var(--danger); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; margin: 0.8rem 0 1rem; }
+    .stat { background: #f7f3ea; border-radius: 12px; padding: 0.65rem 0.7rem; }
+    .stat b { display: block; font-size: 1.05rem; }
+    .cite, .chunk, .detail {
+      border-left: 3px solid var(--gold);
+      background: #faf7f0;
+      padding: 0.55rem 0.7rem;
+      margin: 0.5rem 0;
+      border-radius: 0 10px 10px 0;
+    }
+    .chunk { border-left-color: var(--teal); }
+    .ok { color: var(--ok); }
+    .bad { color: var(--danger); }
+    @media (max-width: 860px) {
+      .layout, .filters, .stats { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Advanced Hybrid RAG System for Banking Policies &amp; Product Knowledge</h1>
-    <p>Dense + BM25 retrieval, reciprocal rank fusion, reranking, citations, and confidence-based refusal.</p>
+    <div class="wrap brand">
+      <div>
+        <h1>Advanced Hybrid RAG System for Banking Policies &amp; Product Knowledge</h1>
+        <p>Ask a Northbridge policy or product question. The service retrieves with dense search and BM25, fuses the ranks, reranks, cites sources, and refuses when confidence is too low.</p>
+      </div>
+      <div class="pills" id="health">
+        <span class="pill">Checking service…</span>
+      </div>
+    </div>
   </header>
-  <main>
-    <section class="panel">
-      <label for="query">Ask a policy or product question</label>
-      <textarea id="query" placeholder="Example: What is the standard overdraft fee?"></textarea>
-      <div class="row">
-        <div>
-          <label for="category">Category filter</label>
-          <select id="category">
-            <option value="">All</option>
-            <option value="policy">Policy</option>
-            <option value="product">Product</option>
-          </select>
+  <main class="wrap">
+    <div class="layout">
+      <section class="panel">
+        <label for="query">Question</label>
+        <textarea id="query" maxlength="2000" placeholder="What is the standard overdraft fee and the grace amount?"></textarea>
+        <div class="filters">
+          <div>
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="">All</option>
+              <option value="policy">Policy</option>
+              <option value="product">Product</option>
+            </select>
+          </div>
+          <div>
+            <label for="product_line">Product line</label>
+            <select id="product_line">
+              <option value="">All</option>
+              <option value="deposits">Deposits</option>
+              <option value="payments">Payments</option>
+              <option value="cards">Cards</option>
+              <option value="lending">Lending</option>
+              <option value="compliance">Compliance</option>
+              <option value="business">Business</option>
+            </select>
+          </div>
+          <div>
+            <label for="jurisdiction">Jurisdiction</label>
+            <select id="jurisdiction">
+              <option value="">All</option>
+              <option value="US">US</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label for="product_line">Product line filter</label>
-          <select id="product_line">
-            <option value="">All</option>
-            <option value="deposits">Deposits</option>
-            <option value="payments">Payments</option>
-            <option value="cards">Cards</option>
-            <option value="lending">Lending</option>
-            <option value="compliance">Compliance</option>
-            <option value="business">Business</option>
-          </select>
+        <div class="actions">
+          <button id="ask" type="button">Ask</button>
+          <button id="evaluate" class="secondary" type="button">Run golden evaluation</button>
         </div>
-      </div>
-      <button id="ask">Ask</button>
-      <div class="examples">
-        <button data-q="What is the standard overdraft fee and the grace amount?">Overdraft fee</button>
-        <button data-q="What is the 12-month CD APY and early withdrawal penalty?">12-month CD</button>
-        <button data-q="What is the weather forecast in Paris tomorrow?">Out of scope</button>
-      </div>
-    </section>
-    <section class="panel" id="result" hidden>
-      <p class="meta" id="meta"></p>
-      <h2>Answer</h2>
-      <div class="answer" id="answer"></div>
-      <h2>Citations</h2>
-      <div id="citations"></div>
-      <h2>Retrieved context</h2>
-      <div id="retrieved"></div>
-    </section>
+        <p class="muted" style="margin:0.8rem 0 0.2rem;">Golden-set questions</p>
+        <div class="examples" id="examples"><span class="muted">Loading examples…</span></div>
+      </section>
+      <section class="panel" id="workspace">
+        <div class="empty" id="empty">
+          <h2>Ready for a question</h2>
+          <p class="muted">Choose a golden-set question or type your own. Answers stay tied to retrieved policy text, and out-of-scope questions are refused.</p>
+        </div>
+        <div id="status" hidden></div>
+        <div id="result" hidden>
+          <div class="stats" id="stats"></div>
+          <h2>Answer</h2>
+          <div class="answer" id="answer"></div>
+          <h2 style="margin-top:1rem;">Citations</h2>
+          <div id="citations"></div>
+          <h2 style="margin-top:1rem;">Retrieved context</h2>
+          <div id="retrieved"></div>
+        </div>
+        <div id="eval" hidden>
+          <h2>Golden evaluation</h2>
+          <p class="muted" id="eval-meta"></p>
+          <div class="stats" id="eval-stats"></div>
+          <div id="eval-details"></div>
+        </div>
+      </section>
+    </div>
   </main>
   <script>
     const askBtn = document.getElementById("ask");
+    const evalBtn = document.getElementById("evaluate");
+    const empty = document.getElementById("empty");
+    const statusBox = document.getElementById("status");
     const result = document.getElementById("result");
-    document.querySelectorAll(".examples button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.getElementById("query").value = btn.dataset.q;
-      });
-    });
-    askBtn.addEventListener("click", async () => {
-      const query = document.getElementById("query").value.trim();
-      if (!query) return;
-      askBtn.disabled = true;
+    const evalBox = document.getElementById("eval");
+
+    function showStatus(message, kind) {
+      empty.hidden = true;
+      statusBox.hidden = false;
+      statusBox.className = kind;
+      statusBox.textContent = message;
+    }
+
+    function clearNode(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function addText(parent, tag, text, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+
+    function stat(label, value) {
+      const box = document.createElement("div");
+      box.className = "stat";
+      addText(box, "span", label, "muted");
+      addText(box, "b", value);
+      return box;
+    }
+
+    async function loadHealth() {
+      const health = document.getElementById("health");
       try {
-        const payload = {
-          query,
-          category: document.getElementById("category").value || null,
-          product_line: document.getElementById("product_line").value || null,
-        };
+        const res = await fetch("/health");
+        if (!res.ok) throw new Error("Health check failed");
+        const data = await res.json();
+        clearNode(health);
+        [
+          data.status,
+          `${data.documents} documents`,
+          `${data.chunks} chunks`,
+          data.embedding_backend,
+          data.generator,
+        ].forEach((label) => addText(health, "span", label, "pill"));
+      } catch (err) {
+        clearNode(health);
+        addText(health, "span", "Service unavailable", "pill");
+      }
+    }
+
+    async function loadExamples() {
+      const box = document.getElementById("examples");
+      try {
+        const res = await fetch("/examples");
+        if (!res.ok) throw new Error("Could not load examples");
+        const data = await res.json();
+        clearNode(box);
+        (data.items || []).forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = item.should_refuse ? `Refuse: ${item.query}` : item.query;
+          btn.addEventListener("click", () => {
+            document.getElementById("query").value = item.query;
+            document.getElementById("category").value = item.filters?.category || "";
+            document.getElementById("product_line").value = item.filters?.product_line || "";
+            document.getElementById("jurisdiction").value = item.filters?.jurisdiction || "";
+          });
+          box.appendChild(btn);
+        });
+      } catch (err) {
+        clearNode(box);
+        addText(box, "span", "Examples could not be loaded.", "muted");
+      }
+    }
+
+    async function ask() {
+      const query = document.getElementById("query").value.trim();
+      if (query.length < 2) {
+        showStatus("Enter a question with at least two characters.", "error");
+        return;
+      }
+      askBtn.disabled = true;
+      evalBtn.disabled = true;
+      result.hidden = true;
+      evalBox.hidden = true;
+      showStatus("Retrieving policy context and drafting a cited answer…", "loading");
+      try {
         const res = await fetch("/query", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            query,
+            category: document.getElementById("category").value || null,
+            product_line: document.getElementById("product_line").value || null,
+            jurisdiction: document.getElementById("jurisdiction").value || null,
+          }),
         });
         const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "The query failed.");
+        statusBox.hidden = true;
         result.hidden = false;
-        document.getElementById("meta").textContent =
-          `confidence=${data.confidence} · refused=${data.refused} · generator=${data.generator} · embeddings=${data.embedding_backend} · ${data.latency_ms} ms`;
-        const answerEl = document.getElementById("answer");
-        answerEl.textContent = data.answer;
-        answerEl.className = data.refused ? "answer refused" : "answer";
-        document.getElementById("citations").innerHTML = (data.citations || []).map((c) =>
-          `<div class="cite"><strong>[${c.id}] ${c.doc_id}</strong> · ${c.title}<br>${c.excerpt}</div>`
-        ).join("") || "<p class='meta'>No citations because the query was refused.</p>";
-        document.getElementById("retrieved").innerHTML = (data.retrieved || []).map((c) =>
-          `<div class="chunk"><strong>${c.doc_id}</strong> · score ${c.score} · dense rank ${c.dense_rank} · BM25 rank ${c.bm25_rank}<br>${c.text}</div>`
-        ).join("");
+        result.scrollIntoView({ behavior: "smooth", block: "start" });
+        const stats = document.getElementById("stats");
+        clearNode(stats);
+        stats.append(
+          stat("Confidence", Number(data.confidence).toFixed(3)),
+          stat("Faithfulness", Number(data.faithfulness).toFixed(3)),
+          stat("Latency", `${data.latency_ms} ms`),
+          stat("Generator", data.generator),
+        );
+        const answer = document.getElementById("answer");
+        answer.textContent = data.answer;
+        answer.className = data.refused ? "answer refused" : "answer";
+        const citations = document.getElementById("citations");
+        clearNode(citations);
+        if (!(data.citations || []).length) {
+          addText(citations, "p", data.refused ? "No citations because the query was refused." : "No citations were returned.", "muted");
+        } else {
+          data.citations.forEach((cite) => {
+            const card = document.createElement("div");
+            card.className = "cite";
+            addText(card, "strong", `[${cite.id}] ${cite.doc_id} · ${cite.title}`);
+            addText(card, "div", cite.excerpt || "", "muted");
+            citations.appendChild(card);
+          });
+        }
+        const retrieved = document.getElementById("retrieved");
+        clearNode(retrieved);
+        (data.retrieved || []).forEach((chunk) => {
+          const card = document.createElement("div");
+          card.className = "chunk";
+          addText(card, "strong", `${chunk.doc_id} · ${chunk.title}`);
+          addText(card, "div", `score ${chunk.score} · dense rank ${chunk.dense_rank ?? "—"} · BM25 rank ${chunk.bm25_rank ?? "—"}`, "muted");
+          addText(card, "div", chunk.text || "");
+          retrieved.appendChild(card);
+        });
       } catch (err) {
-        result.hidden = false;
-        document.getElementById("answer").textContent = String(err);
+        showStatus(String(err.message || err), "error");
       } finally {
         askBtn.disabled = false;
+        evalBtn.disabled = false;
       }
+    }
+
+    async function runEval() {
+      askBtn.disabled = true;
+      evalBtn.disabled = true;
+      result.hidden = true;
+      evalBox.hidden = true;
+      showStatus("Scoring the golden set. This checks retrieval, citations, faithfulness, and refusal…", "loading");
+      try {
+        const res = await fetch("/evaluate?details=true");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Evaluation failed.");
+        statusBox.hidden = true;
+        evalBox.hidden = false;
+        document.getElementById("eval-meta").textContent =
+          `${data.n_items} items · ${data.embedding_backend} · ${data.generator} · k=${data.k}`;
+        const stats = document.getElementById("eval-stats");
+        clearNode(stats);
+        stats.append(
+          stat("Recall@k", Number(data.retrieval_recall_at_k).toFixed(4)),
+          stat("Citation accuracy", Number(data.citation_accuracy).toFixed(4)),
+          stat("Keyword accuracy", Number(data.answer_keyword_accuracy).toFixed(4)),
+          stat("Refusal accuracy", Number(data.refusal_accuracy).toFixed(4)),
+        );
+        const details = document.getElementById("eval-details");
+        clearNode(details);
+        (data.details || []).forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "detail";
+          const passed = item.should_refuse ? item.refusal_correct : item.recall_hit && item.citation_hit;
+          addText(card, "strong", `${item.id} · ${passed ? "passed" : "needs review"}`, passed ? "ok" : "bad");
+          addText(card, "div", item.query);
+          details.appendChild(card);
+        });
+      } catch (err) {
+        showStatus(String(err.message || err), "error");
+      } finally {
+        askBtn.disabled = false;
+        evalBtn.disabled = false;
+      }
+    }
+
+    askBtn.addEventListener("click", ask);
+    evalBtn.addEventListener("click", runEval);
+    document.getElementById("query").addEventListener("keydown", (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") ask();
     });
+    loadHealth();
+    loadExamples();
   </script>
 </body>
 </html>

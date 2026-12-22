@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+import json
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from contextlib import asynccontextmanager
-
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -30,16 +30,16 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Advanced Hybrid RAG System for Banking Policies & Product Knowledge",
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
 
 class QueryRequest(BaseModel):
-    query: str = Field(..., min_length=2)
-    category: str | None = None
-    product_line: str | None = None
-    jurisdiction: str | None = None
+    query: str = Field(..., min_length=2, max_length=2000)
+    category: str | None = Field(default=None, max_length=40)
+    product_line: str | None = Field(default=None, max_length=40)
+    jurisdiction: str | None = Field(default=None, max_length=16)
 
 
 class QueryResponse(BaseModel):
@@ -64,6 +64,15 @@ def get_pipeline() -> HybridRAGPipeline:
     return pipeline
 
 
+@app.middleware("http")
+async def reject_cross_site_writes(request: Request, call_next):
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        site = request.headers.get("sec-fetch-site")
+        if site and site not in {"same-origin", "none"}:
+            return JSONResponse({"detail": "Cross-site request refused."}, status_code=403)
+    return await call_next(request)
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     rag = get_pipeline()
@@ -74,6 +83,22 @@ def health() -> dict[str, Any]:
         "embedding_backend": rag.embedder.name,
         "generator": rag.generator.name,
     }
+
+
+@app.get("/examples")
+def examples() -> dict[str, Any]:
+    payload = json.loads(settings.golden_eval_path.read_text(encoding="utf-8"))
+    items = []
+    for item in payload.get("items", []):
+        items.append(
+            {
+                "id": item.get("id"),
+                "query": item.get("query"),
+                "should_refuse": bool(item.get("should_refuse")),
+                "filters": item.get("filters") or {},
+            }
+        )
+    return {"items": items}
 
 
 @app.post("/query", response_model=QueryResponse)
@@ -92,10 +117,11 @@ def query(request: QueryRequest) -> QueryResponse:
 
 
 @app.get("/evaluate")
-def evaluate() -> dict[str, Any]:
+def evaluate(details: bool = False) -> dict[str, Any]:
     rag = get_pipeline()
     metrics = evaluate_pipeline(rag)
-    metrics.pop("details", None)
+    if not details:
+        metrics.pop("details", None)
     return metrics
 
 

@@ -23,3 +23,9 @@ def test_health_and_query_endpoints(pipeline, monkeypatch):
     assert payload["refused"] is False
     assert "4.25" in payload["answer"]
     assert payload["citations"]
+
+    examples = client.get("/examples")
+    assert examples.status_code == 200
+    items = examples.json()["items"]
+    assert len(items) >= 16
+    assert items[0]["query"]

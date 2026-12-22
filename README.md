@@ -73,7 +73,14 @@ export PYTHONPATH=src
 python scripts/serve.py
 ```
 
-Then open [http://127.0.0.1:8000](http://127.0.0.1:8000).
+Or run the container, which uses the offline hashing embedder:
+
+```bash
+docker build -t hybrid-rag-banking-policies .
+docker run --rm -p 8000:8000 hybrid-rag-banking-policies
+```
+
+Then open [http://127.0.0.1:8000](http://127.0.0.1:8000). The console loads service health, golden-set questions, metadata filters, cited answers, retrieved ranks, and a golden evaluation run.
 
 Example API call:
 
